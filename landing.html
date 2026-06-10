@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraCareer - AI Career Guidance</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/waves.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+  <!-- Animated Waves Background -->
+  <div class="waves-container" id="waves-container">
+    <canvas id="waves-canvas" class="waves-canvas"></canvas>
+  </div>
+  <script src="js/waves.js"></script>
+
+  <!-- Navbar -->
+  <nav class="main-nav glass" style="border-radius: 0; border-top: none; border-left: none; border-right: none;">
+    <div class="logo" onclick="goTo(0)">
+      <i class="fas fa-brain brain-logo"></i>
+      <span>Aura<span class="accent">Career</span></span>
+    </div>
+    
+    <div class="step-progress-wrapper" id="nav-step-progress" style="display: none;">
+      <span class="step-label" id="stepLabel">Step 1 of 6</span>
+      <div class="step-dots">
+        <div class="step-dot active" onclick="goTo(1)"></div>
+        <div class="step-dot" onclick="goTo(2)"></div>
+        <div class="step-dot" onclick="goTo(3)"></div>
+        <div class="step-dot" onclick="goTo(4)"></div>
+        <div class="step-dot" onclick="goTo(6)"></div>
+        <div class="step-dot" onclick="goTo(7)"></div>
+      </div>
+    </div>
+    
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <!-- Theme Toggle inside the nav -->
+      <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode" style="background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 50%; cursor: pointer;">
+        <i class="fas fa-moon" id="themeIcon"></i>
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="demoPreset('ai-data')">
+        <i class="fas fa-bolt"></i> Fast Demo
+      </button>
+    </div>
+  </nav>
+
+  <div class="app-wizard-container">
+
+    <!-- HERO PAGE (0) -->
+    <div id="page0" class="page active section">
+      <div class="hero-section">
+        <div class="hero-badge">Aura AI Recommendation Engine v2.0</div>
+        <h1>Map your skills to the perfect <span>Career Pathway</span></h1>
+        <p>Upload your resume or manually select your skills. Our AI engine cross-references your profile against active Indian industry roles and builds a step-by-step roadmap for you.</p>
+        
+        <div style="display: flex; gap: 16px; justify-content: center; margin-bottom: 40px;">
+          <button class="btn btn-primary btn-lg" onclick="goTo(1)">
+            Start Matching Engine <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="card glass">
+          <i class="fas fa-file-pdf card-icon"></i>
+          <h3>Smart Resume Parsing</h3>
+          <p>Extract core technical skills instantly from your CV to build your baseline profile.</p>
+        </div>
+        <div class="card glass">
+          <i class="fas fa-chart-line card-icon"></i>
+          <h3>Market Salary Insights</h3>
+          <p>Get personalized LPA expectations localized for Indian tech hubs.</p>
+        </div>
+        <div class="card glass">
+          <i class="fas fa-map-location-dot card-icon"></i>
+          <h3>Actionable Roadmaps</h3>
+          <p>Discover precisely what extra skills to learn to jump into a new domain.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1: METHOD (1) -->
+    <div id="page1" class="page section max-w-xl glass" style="padding: 40px;">
+      <div class="progress-bar"><div class="progress-fill" style="width: 15%;"></div></div>
+      <h2 class="section-title">How would you like to start?</h2>
+      <p class="section-sub">Choose a method to provide your current skill set.</p>
+
+      <div class="method-grid">
+        <div class="method-card selected" id="mManual" onclick="selectMethod('manual')">
+          <i class="fas fa-hand-pointer m-icon"></i>
+          <div class="m-title">Manual Entry</div>
+          <div class="m-sub">Select your skills from our comprehensive database</div>
+        </div>
+        <div class="method-card" id="mResume" onclick="selectMethod('resume')">
+          <i class="fas fa-file-arrow-up m-icon"></i>
+          <div class="m-title">Upload Resume</div>
+          <div class="m-sub">Let AI extract your skills automatically (PDF/Word)</div>
+        </div>
+      </div>
+
+      <div id="resumeSection" style="display: none; margin-bottom: 30px;">
+        <div class="upload-zone" id="uploadZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" onclick="document.getElementById('resumeFile').click()">
+          <i class="fas fa-cloud-arrow-up u-icon"></i>
+          <h4>Click to browse or drag resume here</h4>
+          <p>Supported: PDF, DOC, DOCX (Max 5MB)</p>
+          <input type="file" id="resumeFile" style="display:none" accept=".pdf,.doc,.docx" onchange="handleFileSelect(event)">
+        </div>
+
+        <div class="file-preview-block" id="filePreview" style="display: none;">
+          <div class="file-preview glass">
+            <i class="fas fa-file-pdf f-icon"></i>
+            <div class="file-info">
+              <div class="f-name" id="fileName">resume.pdf</div>
+              <div class="f-size" id="fileSize">845 KB</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="clearFile()">Change File</button>
+          </div>
+          
+          <!-- Terminal UI for parsing logs -->
+          <div class="parse-status-log" id="parseStatus"></div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="goTo(0)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="nextFromMethod()">Continue <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 2: INTERESTS (2) -->
+    <div id="page2" class="page section max-w-xl glass" style="padding: 40px;">
+      <div class="progress-bar"><div class="progress-fill" style="width: 30%;"></div></div>
+      <h2 class="section-title">What domains excite you?</h2>
+      <p class="section-sub">Select at least one area you want to explore or pivot into.</p>
+
+      <div class="interest-grid" id="interests-grid-wizard">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="goTo(1)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="nextFromInterests()">Continue <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 3: SKILLS CONFIG (3) -->
+    <div id="page3" class="page section max-w-xl glass" style="padding: 40px;">
+      <div class="progress-bar"><div class="progress-fill" style="width: 50%;"></div></div>
+      <h2 class="section-title">Configure your Tech Stack</h2>
+      <p class="section-sub">Add all languages, tools, and frameworks you know.</p>
+
+      <div class="auto-notice" id="autoNotice" style="display: none;">
+        <i class="fas fa-wand-magic-sparkles success-text"></i>
+        <span id="autoNoticeText"></span>
+      </div>
+
+      <div class="skills-search-container" style="margin-bottom: 24px;">
+        <div class="input-wrapper">
+          <i class="fas fa-search"></i>
+          <input type="text" id="skillSearchInput" placeholder="Search and add skills (e.g. Python, SQL, React...)" onkeyup="filterSkills()" autocomplete="off">
+        </div>
+        <div id="skillsDropdown" class="skills-dropdown" style="display: none; position: absolute; top: 100%; left: 0; width: 100%; z-index: 50; max-height: 200px; overflow-y: auto;">
+          <!-- Filtered skills list -->
+        </div>
+      </div>
+
+      <div class="selected-summary-pills">
+        <div class="summary-count">Your Active Skills (<span id="skillCount" class="purple-text" style="font-weight: 700;">0</span>)</div>
+        <div class="skills-list" id="active-skills-list-wizard">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="goTo(2)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="nextFromSkills()">Continue <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 4: PROFILE SETTINGS (4) -->
+    <div id="page4" class="page section max-w-xl glass" style="padding: 40px;">
+      <div class="progress-bar"><div class="progress-fill" style="width: 70%;"></div></div>
+      <h2 class="section-title">Finalize your Profile</h2>
+      <p class="section-sub">Help us tailor the salary expectations and market data to your background.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <div class="input-wrapper">
+            <i class="fas fa-user"></i>
+            <input type="text" id="userName" placeholder="e.g. Alex Carter">
+          </div>
+          <div id="err-userName" style="color: var(--danger); font-size: 0.75rem; margin-top: 4px; display: none;"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Current Location (India)</label>
+          <div class="input-wrapper-select">
+            <i class="fas fa-map-marker-alt"></i>
+            <select id="userLocation">
+              <option value="Bengaluru, Karnataka">Bengaluru, Karnataka</option>
+              <option value="Hyderabad, Telangana">Hyderabad, Telangana</option>
+              <option value="Pune, Maharashtra">Pune, Maharashtra</option>
+              <option value="Mumbai, Maharashtra">Mumbai, Maharashtra</option>
+              <option value="Gurugram, Haryana">Gurugram, Haryana</option>
+              <option value="Chennai, Tamil Nadu">Chennai, Tamil Nadu</option>
+              <option value="Other">Other / Remote</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Highest Qualification</label>
+          <div class="input-wrapper-select">
+            <i class="fas fa-graduation-cap"></i>
+            <select id="userDegree">
+              <option value="B.E / B.Tech">B.E / B.Tech</option>
+              <option value="B.Sc / BCA">B.Sc / BCA</option>
+              <option value="M.Tech / MS">M.Tech / MS</option>
+              <option value="MCA">MCA</option>
+              <option value="Self-Taught / Diploma">Self-Taught / Diploma</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Professional Experience</label>
+          <div class="input-wrapper-select">
+            <i class="fas fa-briefcase"></i>
+            <select id="userExp">
+              <option value="Fresher (0 years)">Fresher (0 years)</option>
+              <option value="Junior (1-3 years)">Junior (1-3 years)</option>
+              <option value="Mid-level (3-6 years)">Mid-level (3-6 years)</option>
+              <option value="Senior (6+ years)">Senior (6+ years)</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label>Self-Assessed Tech Proficiency</label>
+          <div class="input-wrapper-select">
+            <i class="fas fa-code"></i>
+            <select id="userLevel">
+              <option value="Beginner">Beginner (Familiar with syntax, building simple projects)</option>
+              <option value="Intermediate" selected>Intermediate (Comfortable building apps, knows APIs)</option>
+              <option value="Advanced">Advanced (Can architect systems, optimize performance)</option>
+              <option value="Expert">Expert (Can lead teams, contribute to core frameworks)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="goTo(3)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="nextFromProfile()">
+          Run Matching Engine 
+          <i class="fas fa-cog fa-spin" id="profileLoader" style="display:none; margin-left:8px;"></i>
+          <i class="fas fa-arrow-right" id="profileArrow"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 5: FLOWCHART PROCESSING (6) -->
+    <div id="page6" class="page section max-w-xl glass" style="padding: 40px; text-align: center;">
+      <h2 class="section-title" style="margin-bottom: 24px;">Analyzing Profile...</h2>
+      <i class="fas fa-network-wired" style="font-size: 3rem; color: var(--accent); animation: pulseColor 1.5s infinite;"></i>
+      <p style="color: var(--text2); margin-top: 20px;">Computing match vectors against Indian tech market data...</p>
+    </div>
+
+    <!-- STEP 6: DASHBOARD RESULTS (7) -->
+    <div id="page7" class="page section" style="max-width: 1100px;">
+      <div class="results-header-row">
+        <div>
+          <h2 class="section-title" id="resultGreeting">Your Career Matches</h2>
+          <p class="section-sub" style="margin-bottom: 0;">We found highly correlated pathways for your profile.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="goTo(0)"><i class="fas fa-rotate-right"></i> Start Over</button>
+      </div>
+
+      <div class="auto-notice banner-notice" id="resumeBanner" style="display: none;">
+        <i class="fas fa-robot success-text"></i>
+        <span id="resumeBannerText"></span>
+      </div>
+
+      <div class="summary-grid" id="summaryGrid">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="insight-box">
+        <div class="ai-chip-header">
+          <span class="ai-chip"><i class="fas fa-sparkles"></i> AI Market Insight</span>
+        </div>
+        <p id="aiInsightText">Loading market intelligence...</p>
+      </div>
+
+      <div class="results-tabs-wrapper" style="display: flex; gap: 12px; margin-bottom: 20px;">
+        <button class="btn active" id="tab-matches" onclick="switchResultsTab('matches')">
+          <i class="fas fa-bullseye"></i> Top Matches (<span id="matches-tab-count">0</span>)
+        </button>
+        <button class="btn btn-ghost" id="tab-all-careers" onclick="switchResultsTab('all')">
+          <i class="fas fa-globe"></i> Explore All Careers (<span id="all-careers-tab-count">0</span>)
+        </button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px;">
+        <!-- Left Col: Job Cards -->
+        <div>
+          <div class="career-results-vertical-list" id="careerResults">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Right Col: Sticky Roadmap -->
+        <div id="learningSection">
+          <div style="position: sticky; top: 100px;">
+            <div class="roadmap-plan-card glass">
+              <div class="plan-header-row">
+                <h3 style="font-size: 1.15rem;">Smart Improvement Plan</h3>
+                <span style="font-size: 0.75rem; background: rgba(77,83,102,0.2); padding: 4px 8px; border-radius: 6px; color: var(--text2);">Based on #1 Match</span>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text3); margin-bottom: 8px;">Actionable timeline to bridge your core skill gaps:</p>
+              
+              <div class="roadmap-timeline-steps" id="learningPath">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Job Details Modal -->
+  <div class="modal-overlay" id="job-modal" style="display: none;" onclick="if(event.target === this) closeJobModal()">
+    <div class="modal-card glass" style="background: var(--bg);">
+      <button class="modal-close" onclick="closeJobModal()"><i class="fas fa-xmark"></i></button>
+      
+      <div class="modal-header">
+        <h2 id="modal-job-name">Job Title</h2>
+        <div class="modal-badges">
+          <span class="modal-badge badge-salary" id="modal-job-salary">Predicted: ₹X-Y LPA</span>
+          <span class="modal-badge badge-match" id="modal-job-match">XX% Match</span>
+        </div>
+      </div>
+
+      <p id="modal-job-desc" style="color: var(--text2); font-size: 0.95rem; margin-bottom: 24px; line-height: 1.6;"></p>
+
+      <div class="modal-grid">
+        <!-- Left Col -->
+        <div>
+          <div class="modal-section">
+            <h3>Required & Extra Skills</h3>
+            <p>Your mapped proficiency against this role's ideal technical stack:</p>
+            <div class="result-skills" id="modal-job-skills" style="margin-top: 12px;"></div>
+          </div>
+
+          <div class="modal-section">
+            <h3>Top Indian Employers</h3>
+            <p style="margin-bottom: 12px;">Companies actively hiring for this skill set:</p>
+            <div class="companies-grid" id="modal-companies-list"></div>
+          </div>
+        </div>
+
+        <!-- Right Col -->
+        <div>
+          <div class="modal-section glass" style="padding: 20px; background: rgba(0,0,0,0.1);">
+            <h3>Career Roadmap</h3>
+            <div class="roadmap-timeline" id="modal-roadmap" style="margin-top: 16px;"></div>
+          </div>
+
+          <div class="modal-section">
+            <h3>Recommended Resources</h3>
+            <ul class="resources-list" id="modal-resources" style="margin-top: 12px;"></ul>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeJobModal()">Close Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Toggle Script -->
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const icon = document.getElementById('themeIcon');
+      
+      if (currentTheme === 'dark') {
+        // Switch to light (if implemented in CSS, else it will just default to light variables)
+        html.setAttribute('data-theme', 'light');
+        icon.className = 'fas fa-sun';
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        icon.className = 'fas fa-moon';
+      }
+    }
+  </script>
+
+</body>
+</html>
