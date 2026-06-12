@@ -302,7 +302,7 @@ function handleFileSelect(e) {
 function processFile(file) {
   const allowed = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
   if (!allowed.includes(file.type) && !file.name.match(/\.(pdf|doc|docx)$/i)) {
-    showToast("⚠️ Standard files supported: PDF, DOC, DOCX");
+    showToast("⚠️ Inappropriate file type: Standard formats supported: PDF, DOC, DOCX");
     return;
   }
   if (file.size > 5 * 1024 * 1024) {
@@ -310,14 +310,53 @@ function processFile(file) {
     return;
   }
 
-  state.resumeFile = file;
-  elements.fileName.innerText = file.name;
-  elements.fileSize.innerText = `${(file.size / 1024).toFixed(0)} KB · ${file.name.split('.').pop().toUpperCase()}`;
-  
-  elements.uploadZone.style.display = "none";
-  elements.filePreview.style.display = "block";
-  
-  simulateResumeParsing(file);
+  // Scan first chunk of file to validate if it's a resume
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const text = e.target.result || "";
+    const lowerText = text.toLowerCase();
+    const nameLower = file.name.toLowerCase();
+
+    // Check if filename contains resume keywords
+    const resumeKeywordsInName = ['resume', 'cv', 'curriculum', 'vitae', 'biodata', 'bio-data', 'profile', 'portfolio'];
+    const hasResumeName = resumeKeywordsInName.some(keyword => nameLower.includes(keyword));
+
+    // Check text content for common resume section keywords
+    const resumeKeywordsInContent = [
+      'education', 'experience', 'skills', 'projects', 'work history', 
+      'employment', 'qualification', 'academic', 'achievements', 'certifications',
+      'contact', 'email', 'phone', 'objective', 'summary', 'technologies', 'hobbies'
+    ];
+    let matchCount = 0;
+    resumeKeywordsInContent.forEach(keyword => {
+      if (lowerText.includes(keyword)) {
+        matchCount++;
+      }
+    });
+
+    // Validate
+    if (!hasResumeName && matchCount < 2) {
+      showToast("⚠️ Inappropriate file type: Please upload a valid resume.");
+      // Reset input element
+      document.getElementById("resumeFile").value = "";
+      return;
+    }
+
+    state.resumeFile = file;
+    elements.fileName.innerText = file.name;
+    elements.fileSize.innerText = `${(file.size / 1024).toFixed(0)} KB · ${file.name.split('.').pop().toUpperCase()}`;
+    
+    elements.uploadZone.style.display = "none";
+    elements.filePreview.style.display = "block";
+    
+    simulateResumeParsing(file, text);
+  };
+
+  reader.onerror = function() {
+    showToast("⚠️ Error reading file.");
+  };
+
+  reader.readAsText(file.slice(0, 10000));
 }
 
 function clearFile() {
@@ -329,14 +368,11 @@ function clearFile() {
   elements.parseStatus.innerHTML = "";
 }
 
-function simulateResumeParsing(file) {
+function simulateResumeParsing(file, preloadedText) {
   const terminal = elements.parseStatus;
   terminal.innerHTML = `<div class="parse-row"><div class="dot dot-blue"></div>Reading binary data blocks...</div>`;
   
-  // Use FileReader to extract keywords if it is a text-accessible file
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const text = e.target.result || "";
+  const parse = (text) => {
     const lowerText = text.toLowerCase();
 
     setTimeout(() => {
@@ -370,14 +406,20 @@ function simulateResumeParsing(file) {
     }, 600);
   };
 
-  reader.onerror = function() {
-    // Fallback if reader errors
-    const defaults = ['python', 'ml', 'tensorflow', 'scikit', 'numpy'];
-    state.resumeSkills = defaults;
-    terminal.innerHTML += `<div class="parse-row"><div class="dot dot-green"></div>Loaded default skills fallback.</div>`;
-  };
-
-  reader.readAsText(file.slice(0, 10000)); // scan first 10kb
+  if (preloadedText !== undefined) {
+    parse(preloadedText);
+  } else {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      parse(e.target.result || "");
+    };
+    reader.onerror = function() {
+      const defaults = ['python', 'ml', 'tensorflow', 'scikit', 'numpy'];
+      state.resumeSkills = defaults;
+      terminal.innerHTML += `<div class="parse-row"><div class="dot dot-green"></div>Loaded default skills fallback.</div>`;
+    };
+    reader.readAsText(file.slice(0, 10000));
+  }
 }
 
 function nextFromMethod() {
