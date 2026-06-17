@@ -1,0 +1,15 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+
+# Node (if added later)
+node_modules/
+
+# Environment / API keys
+gemini-env/.env
+*.env
+!*.env.example
